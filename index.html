@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Estratégica DR - SENAI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js para o Gráfico de Radar -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="min-h-screen bg-slate-100 font-sans text-slate-800 pb-10">
+
+    <!-- HEADER -->
+    <header class="bg-[#004f9f] text-white p-5 shadow-lg sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto flex items-center gap-4">
+            <div class="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+                <i data-lucide="calculator" class="w-8 h-8 text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">Painel Estratégico DR</h1>
+                <p class="text-blue-100 text-sm mt-0.5">Sistema de Apuração, Simulação e Relatórios • SESI / SENAI</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl mx-auto p-4 md:p-6 mt-2 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- SIDEBAR -->
+        <div class="lg:col-span-4 space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="font-bold text-slate-800 mb-2">Painel de Gestão</h2>
+                <p class="text-sm text-slate-500">Insira os dados nos indicadores e gere o relatório gerencial completo.</p>
+            </div>
+            
+            <div id="sidebar-menu" class="space-y-6">
+                <!-- Gerado via JS -->
+            </div>
+        </div>
+
+        <!-- MAIN PANEL AREA -->
+        <div class="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-fit">
+            
+            <!-- ================= CALCULATOR VIEW ================= -->
+            <div id="view-calculator" class="block">
+                <!-- Header do Indicador -->
+                <div id="panel-header" class="p-6 sm:p-8 border-b border-slate-100 flex flex-col sm:flex-row items-start gap-5 transition-colors duration-500 bg-blue-50">
+                    <div id="panel-icon-container" class="p-4 rounded-2xl bg-blue-600 text-white shadow-lg shrink-0">
+                        <i id="panel-icon" data-lucide="dollar-sign" class="w-9 h-9"></i>
+                    </div>
+                    <div>
+                        <span id="panel-category" class="text-xs font-bold uppercase tracking-wider mb-1 block text-blue-600">
+                            Gestão de Eficiência
+                        </span>
+                        <h2 id="panel-title" class="text-2xl sm:text-3xl font-bold text-slate-800 mb-3">
+                            Custo hora-aluno FIC+TEC presencial
+                        </h2>
+                        <p id="panel-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            Mede o custo financeiro para manter um aluno...
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8 grid grid-cols-1 xl:grid-cols-2 gap-8 bg-slate-50">
+                    <!-- Coluna Esquerda: Didática -->
+                    <div class="space-y-6">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 relative shadow-sm">
+                            <div class="absolute -top-3 -left-3 bg-white p-1.5 rounded-full shadow-md border border-slate-100">
+                                <i data-lucide="info" class="w-5 h-5 text-blue-500"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-800 mb-2 ml-3">Coleta de Dados no Dia a Dia</h3>
+                            <p id="panel-metrics" class="text-sm text-slate-600 ml-3 leading-relaxed">
+                                Monitoramento da ocupação das salas...
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-800 text-slate-100 p-6 rounded-2xl shadow-inner">
+                            <h3 class="font-bold mb-3 flex items-center gap-2">
+                                <i data-lucide="shield-check" class="w-5 h-5 text-[#00c5ff]"></i> Memória Real
+                            </h3>
+                            <p class="text-sm text-slate-300 leading-relaxed opacity-90">
+                                O número inserido aqui alimentará automaticamente o <b>Gráfico de Radar Consolidado</b>. Altere os números para projetar cenários futuros e estratégias.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Coluna Direita: Calculadora -->
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+                        <div class="flex items-center gap-2 mb-6 border-b border-slate-100 pb-4">
+                            <i data-lucide="award" class="w-5 h-5 text-amber-500"></i>
+                            <h3 class="font-bold text-slate-800">Apuração do Indicador</h3>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <h4 class="text-sm font-bold text-slate-700 flex items-center gap-2 mb-2">
+                                    <i data-lucide="calculator" class="w-4 h-4 text-blue-500"></i>
+                                    Fórmula Base
+                                </h4>
+                                <div id="panel-formula" class="font-mono text-xs sm:text-sm text-center py-2 px-3 bg-white border border-dashed border-slate-300 rounded text-slate-600">
+                                    Fórmula
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <p class="text-sm text-slate-500 font-medium">Insira os dados reais da sua unidade:</p>
+                                <div id="inputs-container" class="space-y-4">
+                                    <!-- Inputs gerados via JS -->
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-col items-center justify-center p-6 bg-white rounded-2xl shadow-sm border border-slate-200 mt-6 relative overflow-hidden">
+                                <div class="absolute top-0 w-full flex justify-between px-6 py-1 bg-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-widest border-b border-slate-200">
+                                    <span id="meta-ruim">Meta Ruim:</span>
+                                    <span id="meta-ideal">Meta Ideal:</span>
+                                </div>
+
+                                <span class="text-sm text-slate-500 uppercase tracking-widest font-bold mb-1 mt-4">Resultado Apurado</span>
+                                <span id="result-value" class="text-5xl font-extrabold tracking-tight mb-3">---</span>
+                                <span id="result-status" class="px-4 py-1.5 rounded-full text-sm font-bold border shadow-sm">Status</span>
+                            </div>
+
+                            <div id="result-action-box" class="p-5 rounded-xl border-2 shadow-sm transition-colors duration-300">
+                                <h4 class="font-bold flex items-center gap-2 mb-2 text-base">
+                                    <i data-lucide="activity" class="w-5 h-5"></i> Plano de Ação Recomendado
+                                </h4>
+                                <p id="result-action-text" class="text-sm font-medium leading-relaxed">Ação...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= REPORT VIEW ================= -->
+            <div id="view-report" class="hidden">
+                <div class="bg-slate-900 p-8 border-b border-slate-800 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5 text-white">
+                    <div class="flex gap-5 items-center">
+                        <div class="p-4 rounded-2xl bg-white/10 shadow-lg shrink-0">
+                            <i data-lucide="pie-chart" class="w-10 h-10 text-[#00c5ff]"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider mb-1 block text-slate-400">
+                                Consolidado DR
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-bold mb-2">
+                                Relatório Executivo Estratégico
+                            </h2>
+                            <p class="text-slate-300 text-sm leading-relaxed max-w-xl">
+                                Análise multidimensional baseada no status atual de todos os indicadores. O Radar Chart normaliza o desempenho para identificar rapidamente os Gaps Operacionais e Oportunidades.
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="window.print()" class="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors">
+                        <i data-lucide="printer" class="w-4 h-4"></i> Exportar
+                    </button>
+                </div>
+
+                <div class="p-6 sm:p-8 bg-slate-50 space-y-8">
+                    
+                    <!-- Radar Chart Section -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-8 items-center">
+                        <div class="w-full lg:w-1/2 relative h-[400px] flex justify-center">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                        <div class="w-full lg:w-1/2 space-y-4">
+                            <h3 class="text-xl font-bold text-slate-800 border-b pb-2">Como ler este gráfico?</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                <b>Normalização:</b> Como os indicadores medem coisas diferentes (R$, % e Notas), convertemos todos para uma escala de <b>0 a 100% de Atingimento de Meta</b>.
+                            </p>
+                            <ul class="text-sm space-y-3 mt-4 text-slate-600">
+                                <li class="flex gap-3 items-start">
+                                    <div class="w-3 h-3 rounded-full bg-emerald-500 mt-1 shrink-0"></div>
+                                    <span><b>Arestas Externas (100%):</b> Zonas de Excelência. O indicador bateu ou superou a "Meta Ideal". Manter estratégia.</span>
+                                </li>
+                                <li class="flex gap-3 items-start">
+                                    <div class="w-3 h-3 rounded-full bg-amber-400 mt-1 shrink-0"></div>
+                                    <span><b>Meio do Gráfico:</b> Zonas de Oportunidade. O indicador está num limiar aceitável, mas pode escalar e ser otimizado.</span>
+                                </li>
+                                <li class="flex gap-3 items-start">
+                                    <div class="w-3 h-3 rounded-full bg-red-500 mt-1 shrink-0"></div>
+                                    <span><b>Centro do Gráfico (0%):</b> Gaps e Pontos Críticos. O indicador estourou a "Meta Ruim". Exige intervenção imediata da gestão.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Section -->
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                            <i data-lucide="clipboard-list" class="text-blue-600"></i> Análise Diagnóstica e Recomendações
+                        </h3>
+                        
+                        <!-- Dynamic Lists -->
+                        <div id="report-analysis-container" class="space-y-6">
+                            <!-- Gerado via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- CONFIGURAÇÃO DE DADOS E FÓRMULAS ---
+        const indicatorsData = [
+            // ================= EFICIÊNCIA =================
+            {
+                id: 'custo_presencial', category: 'Eficiência', title: 'Custo hora-aluno FIC+TEC presencial', shortTitle: 'Custo Presencial', icon: 'dollar-sign',
+                color: 'bg-blue-600', lightColor: 'bg-blue-50', textColor: 'text-blue-600',
+                description: 'Mede o custo financeiro para manter um aluno durante uma hora de aula. Turmas vazias fazem este custo disparar.',
+                dailyMetrics: 'Monitoramento da ocupação das salas de aula, controle de despesas de energia e materiais de consumo laboratorial.',
+                calcConfig: {
+                    formulaText: 'Custo Total da Unidade (R$) ÷ Total de Horas-Aluno Produzidas', type: 'currency', higherIsBetter: false, targetGood: 14, targetBad: 22,
+                    inputs: [
+                        { id: 'cost', label: 'Custo Total Direto e Indireto (R$)', default: 155000, step: 1000 },
+                        { id: 'hours', label: 'Total de Horas-Aluno Produzidas', default: 10000, step: 100 }
+                    ],
+                    calculate: (vals) => vals.cost / (vals.hours || 1),
+                    states: {
+                        good: { status: 'Altamente Eficiente', action: 'Turmas com excelente lotação e recursos bem geridos. Manter a estratégia.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Custo Elevado (Alerta)', action: 'Analisar se há evasão ou turmas ociosas. Otimizar a distribuição dos professores e turmas.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Prejuízo Operacional', action: 'Fundir turmas pequenas urgentemente e auditar gastos fixos da Unidade. Risco de déficit.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+            {
+                id: 'custo_ead', category: 'Eficiência', title: 'Custo hora-aluno semipresencial/EaD', shortTitle: 'Custo EaD', icon: 'dollar-sign',
+                color: 'bg-blue-600', lightColor: 'bg-blue-50', textColor: 'text-blue-600',
+                description: 'O ensino a distância (EaD) deve possuir um custo hora-aluno substancialmente menor devido ao ganho de escala.',
+                dailyMetrics: 'Custos de manutenção do Ambiente Virtual (AVA), estúdio e horas pagas a tutores online.',
+                calcConfig: {
+                    formulaText: 'Custo Total EaD (R$) ÷ Total de Horas-Aluno EaD', type: 'currency', higherIsBetter: false, targetGood: 5, targetBad: 10,
+                    inputs: [
+                        { id: 'cost', label: 'Custos Totais EaD (Tutoria, AVA, etc) (R$)', default: 60000, step: 1000 },
+                        { id: 'hours', label: 'Horas-Aluno Computadas no AVA', default: 10000, step: 100 }
+                    ],
+                    calculate: (vals) => vals.cost / (vals.hours || 1),
+                    states: {
+                        good: { status: 'Escalabilidade Máxima', action: 'Plataforma bem aproveitada. Margem permite investir em novos simuladores virtuais.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Atenção ao Custo', action: 'Custos de tutoria estão subindo. Automatizar respostas frequentes com IA no AVA.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Custo EaD Insustentável', action: 'Custo se assemelhando ao presencial. Rever contratos de plataformas e licenças ociosas.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+            {
+                id: 'recursos_fim', category: 'Eficiência', title: '% recursos em atividades-fim', shortTitle: 'Recursos Fim', icon: 'target',
+                color: 'bg-blue-600', lightColor: 'bg-blue-50', textColor: 'text-blue-600',
+                description: 'Garante que a maior parte do orçamento do SENAI está indo para a sala de aula (fim), e não para burocracia corporativa (meio).',
+                dailyMetrics: 'Auditoria de compras e apropriação de centros de custos no sistema ERP (SAP/SGE).',
+                calcConfig: {
+                    formulaText: '(Despesas em Educação e Inovação ÷ Despesa Total) × 100', type: 'percentage', higherIsBetter: true, targetGood: 70, targetBad: 55,
+                    inputs: [
+                        { id: 'despesa_fim', label: 'Gastos com Educação, Professores e Oficinas (R$)', default: 720000, step: 10000 },
+                        { id: 'despesa_total', label: 'Orçamento/Despesa Total da Unidade (R$)', default: 1000000, step: 10000 }
+                    ],
+                    calculate: (vals) => (vals.despesa_fim / (vals.despesa_total || 1)) * 100,
+                    states: {
+                        good: { status: 'Foco no Aluno', action: 'Estrutura administrativa enxuta. Recursos focados na modernização de oficinas.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Desvio Administrativo', action: 'Máquina administrativa encarecendo. Congelar contratações para funções de apoio.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Burocracia Excessiva', action: 'Reduzir custos de departamentos de apoio corporativo imediatamente. Foco excessivo no meio.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+            {
+                id: 'folha_pessoal', category: 'Eficiência', title: 'Impacto da folha no orçamento', shortTitle: 'Impacto da Folha', icon: 'users',
+                color: 'bg-blue-600', lightColor: 'bg-blue-50', textColor: 'text-blue-600',
+                description: 'Avalia o peso dos salários (docentes e administrativos) frente a toda a verba disponível.',
+                dailyMetrics: 'Controle de horas extras, rescisões e novas admissões mensais pelo setor de RH.',
+                calcConfig: {
+                    formulaText: '(Gastos com Folha de Pagamento ÷ Receita Total) × 100', type: 'percentage', higherIsBetter: false, targetGood: 50, targetBad: 65,
+                    inputs: [
+                        { id: 'folha', label: 'Despesa com Folha de Pagamento + Encargos (R$)', default: 550000, step: 10000 },
+                        { id: 'receita', label: 'Receita Total do DR/Unidade (R$)', default: 1000000, step: 10000 }
+                    ],
+                    calculate: (vals) => (vals.folha / (vals.receita || 1)) * 100,
+                    states: {
+                        good: { status: 'Folha Saudável', action: 'Margem folgada para realizar investimentos em infraestrutura e novas tecnologias.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Sinal Amarelo', action: 'Evitar horas extras desnecessárias e planejar rigorosamente a contratação de horistas.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Risco de Insolvência', action: 'Folha muito pesada. Necessidade de reestruturação de equipes e otimização de horários docentes.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+            {
+                id: 'sustentabilidade_sti', category: 'Eficiência', title: 'Sustentabilidade operacional STI', shortTitle: 'Sustentabilidade STI', icon: 'trending-up',
+                color: 'bg-blue-600', lightColor: 'bg-blue-50', textColor: 'text-blue-600',
+                description: 'Mede se os Institutos de Inovação e Tecnologia faturam o suficiente com as empresas para cobrir seus próprios custos.',
+                calcConfig: {
+                    formulaText: '(Receita Gerada pelo STI ÷ Despesas do STI) × 100', type: 'percentage', higherIsBetter: true, targetGood: 100, targetBad: 80,
+                    inputs: [
+                        { id: 'receita_sti', label: 'Receita Arrecadada com Serviços (R$)', default: 190000, step: 5000 },
+                        { id: 'despesa_sti', label: 'Custo de Operação do Instituto (R$)', default: 200000, step: 5000 }
+                    ],
+                    calculate: (vals) => (vals.receita_sti / (vals.despesa_sti || 1)) * 100,
+                    states: {
+                        good: { status: 'Auto-Sustentável (Superávit)', action: 'Instituto gerando lucro. Reinvestir em calibração de equipamentos de ponta.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Empate Técnico', action: 'Instituto mal cobre os custos. Aumentar agressividade da equipe de vendas na indústria.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Instituto Deficitário', action: 'O instituto está dando prejuízo contínuo. Rever portfólio de serviços que não estão vendendo.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+            {
+                id: 'receita_sti', category: 'Eficiência', title: '% receita STI sobre compulsória', shortTitle: 'Independência STI', icon: 'pie-chart',
+                color: 'bg-blue-600', lightColor: 'bg-blue-50', textColor: 'text-blue-600',
+                description: 'Mede o nível de independência do SENAI em relação ao imposto obrigatório, através da venda direta de serviços e inovação.',
+                calcConfig: {
+                    formulaText: '(Receita de Serviços e Inovação ÷ Receita Compulsória) × 100', type: 'percentage', higherIsBetter: true, targetGood: 20, targetBad: 10,
+                    inputs: [
+                        { id: 'receita_sti', label: 'Receita Gerada por Serviços STI (R$)', default: 150000, step: 5000 },
+                        { id: 'receita_compulsoria', label: 'Arrecadação Compulsória da Indústria (R$)', default: 1000000, step: 10000 }
+                    ],
+                    calculate: (vals) => (vals.receita_sti / (vals.receita_compulsoria || 1)) * 100,
+                    states: {
+                        good: { status: 'Alta Independência', action: 'Forte presença de mercado. DR não depende apenas de impostos para sobreviver.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Evolução Moderada', action: 'Expandir a oferta de Metrologia e Consultoria Lean para PMEs locais.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Total Dependência', action: 'Risco institucional alto. Reativar rede de consultores comerciais urgentemente.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+
+            // ================= EFICÁCIA =================
+            {
+                id: 'conclusao_fic_presencial', category: 'Eficácia', title: '% conclusão FIC presencial', shortTitle: 'Conclusão FIC Pres.', icon: 'graduation-cap',
+                color: 'bg-emerald-600', lightColor: 'bg-emerald-50', textColor: 'text-emerald-600',
+                description: 'Mede quantos alunos que se matricularam nos cursos rápidos chegaram até o fim (evitando a evasão).',
+                calcConfig: {
+                    formulaText: '(Alunos Aprovados/Concluintes ÷ Total de Matriculados) × 100', type: 'percentage', higherIsBetter: true, targetGood: 85, targetBad: 70,
+                    inputs: [
+                        { id: 'concluintes', label: 'Alunos que Concluíram o Curso', default: 88, step: 1 },
+                        { id: 'matriculados', label: 'Total de Alunos Matriculados no Início', default: 100, step: 1 }
+                    ],
+                    calculate: (vals) => (vals.concluintes / (vals.matriculados || 1)) * 100,
+                    states: {
+                        good: { status: 'Alta Retenção', action: 'Cursos atrativos. Aulas práticas estão prendendo a atenção.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Evasão em Alerta', action: 'Ativar contato ativo com faltosos para entender motivos.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Alta Evasão', action: 'Turmas esvaziando. Rever didática ou horários incompatíveis.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+            {
+                id: 'conclusao_fic_ead', category: 'Eficácia', title: '% conclusão FIC EaD', shortTitle: 'Conclusão FIC EaD', icon: 'percent',
+                color: 'bg-emerald-600', lightColor: 'bg-emerald-50', textColor: 'text-emerald-600',
+                description: 'Taxa de sucesso nos cursos rápidos a distância. O EaD possui taxas de evasão maiores pela falta de rotina.',
+                calcConfig: {
+                    formulaText: '(Alunos Concluintes EaD ÷ Matriculados EaD) × 100', type: 'percentage', higherIsBetter: true, targetGood: 70, targetBad: 50,
+                    inputs: [
+                        { id: 'concluintes', label: 'Alunos que Finalizaram na Plataforma', default: 65, step: 1 },
+                        { id: 'matriculados', label: 'Total de Inscritos na Turma EaD', default: 100, step: 1 }
+                    ],
+                    calculate: (vals) => (vals.concluintes / (vals.matriculados || 1)) * 100,
+                    states: {
+                        good: { status: 'Bom Engajamento', action: 'Gamificação e trilhas de aprendizagem estão funcionando.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Falta Engajamento', action: 'Tutores devem acionar alunos inativos há mais de 7 dias.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Abandono Massivo', action: 'Módulos difíceis demais. Redesenhar o material didático para formatos em vídeo curtos.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+            {
+                id: 'conclusao_tec_presencial', category: 'Eficácia', title: '% conclusão TEC presencial', shortTitle: 'Conclusão TEC Pres.', icon: 'book-open',
+                color: 'bg-emerald-600', lightColor: 'bg-emerald-50', textColor: 'text-emerald-600',
+                description: 'Cursos Técnicos são longos. Manter o aluno matriculado até o final é o grande desafio.',
+                calcConfig: {
+                    formulaText: '(Técnicos Formados ÷ Matriculados no 1º Semestre) × 100', type: 'percentage', higherIsBetter: true, targetGood: 80, targetBad: 65,
+                    inputs: [
+                        { id: 'concluintes', label: 'Alunos Formados (Receberam Diploma)', default: 78, step: 1 },
+                        { id: 'matriculados', label: 'Alunos Matriculados no Início do Curso', default: 100, step: 1 }
+                    ],
+                    calculate: (vals) => (vals.concluintes / (vals.matriculados || 1)) * 100,
+                    states: {
+                        good: { status: 'Formação Sólida', action: 'Planejamento eficaz. Iniciar processo de estágios.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Risco no Percurso', action: 'Alunos com dependências em exatas. Oferecer reforço.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Crise Pedagógica', action: 'Evasão severa. Intervenção psicopedagógica nas turmas com maiores problemas.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+            {
+                id: 'conclusao_tec_ead', category: 'Eficácia', title: '% conclusão TEC EaD', shortTitle: 'Conclusão TEC EaD', icon: 'book-open',
+                color: 'bg-emerald-600', lightColor: 'bg-emerald-50', textColor: 'text-emerald-600',
+                description: 'Modalidade híbrida: manter o aluno engajado remoto garantindo presença nas aulas de laboratório.',
+                calcConfig: {
+                    formulaText: '(Técnicos Formados EaD ÷ Matriculados no Início) × 100', type: 'percentage', higherIsBetter: true, targetGood: 65, targetBad: 45,
+                    inputs: [
+                        { id: 'concluintes', label: 'Alunos Formados no Modelo Híbrido/EaD', default: 55, step: 1 },
+                        { id: 'matriculados', label: 'Matriculados no Início do Curso', default: 100, step: 1 }
+                    ],
+                    calculate: (vals) => (vals.concluintes / (vals.matriculados || 1)) * 100,
+                    states: {
+                        good: { status: 'Misto Bem Sucedido', action: 'Integração teoria online e prática física rodando bem.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Alerta nos Polos', action: 'Alunos faltam na oficina física. Rever logística.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Quebra de Continuidade', action: 'Alto abandono. Contatar alunos para oferecer transição ao presencial.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+            {
+                id: 'produtividade_empresas', category: 'Eficácia', title: 'Aumento da produtividade', shortTitle: 'Ganhos Produtividade', icon: 'factory',
+                color: 'bg-emerald-600', lightColor: 'bg-emerald-50', textColor: 'text-emerald-600',
+                description: 'Após consultoria SENAI, as indústrias precisam comprovar que estão produzindo mais no mesmo tempo (Lean).',
+                calcConfig: {
+                    formulaText: '[(Produção Atual - Anterior) ÷ Anterior] × 100', type: 'percentage', higherIsBetter: true, targetGood: 20, targetBad: 10,
+                    inputs: [
+                        { id: 'prod_depois', label: 'Produção APÓS a consultoria (Ex: peças/h)', default: 122, step: 1 },
+                        { id: 'prod_antes', label: 'Produção ANTES da consultoria (Ex: peças/h)', default: 100, step: 1 }
+                    ],
+                    calculate: (vals) => vals.prod_antes ? ((vals.prod_depois - vals.prod_antes) / vals.prod_antes) * 100 : 0,
+                    states: {
+                        good: { status: 'Transformação Real', action: 'Empresas clientes estão crescendo. Utilizar como Casos de Sucesso.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Ganhos Marginais', action: 'Melhorias abaixo do potencial. Aprofundar redução de desperdícios no cliente.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Consultoria Sem Efeito', action: 'Indústria não absorveu as mudanças. Rever metodologia dos consultores.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+
+            // ================= EFETIVIDADE =================
+            {
+                id: 'idap', category: 'Efetividade', title: 'IDAP (Índice de Desempenho)', shortTitle: 'Nota IDAP', icon: 'award',
+                color: 'bg-purple-600', lightColor: 'bg-purple-50', textColor: 'text-purple-600',
+                description: 'A "Nota do ENEM" do SENAI. Avalia a real proficiência dos alunos ao fim dos cursos.',
+                calcConfig: {
+                    formulaText: '(Alunos no Padrão Adequado ÷ Total de Avaliados) × 10', type: 'ratio', higherIsBetter: true, targetGood: 7.0, targetBad: 5.5,
+                    inputs: [
+                        { id: 'adequados', label: 'Alunos com Nota > 70 (Padrão Adequado)', default: 144, step: 1 },
+                        { id: 'avaliados', label: 'Total de Alunos que Fizeram a Prova (SAEP)', default: 200, step: 1 }
+                    ],
+                    calculate: (vals) => ((vals.adequados / (vals.avaliados || 1)) * 10),
+                    states: {
+                        good: { status: 'Proficiência Adequada', action: 'O aluno está pronto para o mercado, com domínio da máquina e da teoria.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Conhecimento Básico', action: 'Lacunas teóricas. Professores devem focar em recuperar matérias críticas antes da formatura.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Nível Insuficiente', action: 'Falha grave no ensino. Necessária capacitação docente urgente.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+            {
+                id: 'empregabilidade', category: 'Efetividade', title: 'Empregabilidade', shortTitle: 'Empregabilidade', icon: 'briefcase',
+                color: 'bg-purple-600', lightColor: 'bg-purple-50', textColor: 'text-purple-600',
+                description: 'A razão de existir do SENAI: formar para o trabalho. Mede quantos egressos estão trabalhando na área em que estudaram.',
+                calcConfig: {
+                    formulaText: '(Egressos Empregados na Área ÷ Total Contatados) × 100', type: 'percentage', higherIsBetter: true, targetGood: 70, targetBad: 50,
+                    inputs: [
+                        { id: 'empregados', label: 'Ex-Alunos Contratados na Área de Formação', default: 75, step: 1 },
+                        { id: 'pesquisados', label: 'Total de Ex-Alunos que Responderam à Pesquisa', default: 100, step: 1 }
+                    ],
+                    calculate: (vals) => (vals.empregados / (vals.pesquisados || 1)) * 100,
+                    states: {
+                        good: { status: 'Missão Cumprida', action: 'Curso altamente alinhado ao que a indústria pede. Ampliar oferta.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Absorção Parcial', action: 'Mercado absorvendo lentamente. Promover feiras de empregabilidade.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Formação Sem Demanda', action: 'Curso obsoleto. Risco de "ofertimos". Redirecionar verbas.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            },
+            {
+                id: 'aderencia_demanda', category: 'Efetividade', title: 'Aderência à demanda da indústria', shortTitle: 'Aderência ao Mercado', icon: 'puzzle',
+                color: 'bg-purple-600', lightColor: 'bg-purple-50', textColor: 'text-purple-600',
+                description: 'Mede o grau de alinhamento entre as matrículas oferecidas pelas escolas e o Mapa do Trabalho (vagas futuras).',
+                calcConfig: {
+                    formulaText: '(Vagas Ofertadas Alinhadas ao Mapa ÷ Total de Vagas) × 100', type: 'percentage', higherIsBetter: true, targetGood: 90, targetBad: 75,
+                    inputs: [
+                        { id: 'alinhadas', label: 'Vagas Abertas em Profissões em Alta Demanda', default: 920, step: 10 },
+                        { id: 'total_vagas', label: 'Total de Vagas Abertas na Escola no Ano', default: 1000, step: 10 }
+                    ],
+                    calculate: (vals) => (vals.alinhadas / (vals.total_vagas || 1)) * 100,
+                    states: {
+                        good: { status: 'Portfólio Assertivo', action: 'Estamos ofertando as profissões do futuro exigidas pelo mercado local.', bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                        mid: { status: 'Ligeira Desconexão', action: 'Alguns cursos estão desatualizados. Iniciar transição da matriz curricular.', bg: 'bg-amber-100 text-amber-800 border-amber-300' },
+                        bad: { status: 'Portfólio Obsoleto', action: 'Formando para profissões que não têm demanda. Bloquear abertura de turmas defasadas.', bg: 'bg-red-100 text-red-800 border-red-300' }
+                    }
+                }
+            }
+        ];
+
+        // --- GLOBAL STATE (Armazena todos os inputs de todos os indicadores) ---
+        let globalData = {};
+        let activeTabId = indicatorsData[0].id;
+        let radarChartInstance = null;
+        let showingReport = false;
+
+        // --- INICIALIZAÇÃO E LÓGICA DE DADOS ---
+
+        function initApp() {
+            // Inicializa dados globais com os defaults
+            indicatorsData.forEach(ind => {
+                globalData[ind.id] = {};
+                ind.calcConfig.inputs.forEach(input => {
+                    globalData[ind.id][input.id] = input.default;
+                });
+            });
+
+            renderSidebar();
+            selectMenu(indicatorsData[0].id);
+        }
+
+        // --- SISTEMA DE NORMALIZAÇÃO E APURAÇÃO PARA O RELATÓRIO ---
+        // Converte qualquer valor (R$, % ou Razão) em uma escala de 0 a 100 baseada na meta
+        function getIndicatorStatus(ind) {
+            const vals = globalData[ind.id];
+            const resultVal = ind.calcConfig.calculate(vals);
+            const cfg = ind.calcConfig;
+            
+            let stateObj;
+            let normalizedScore = 0; // 0 to 100
+
+            if (cfg.higherIsBetter) {
+                if (resultVal >= cfg.targetGood) { stateObj = cfg.states.good; normalizedScore = 100; }
+                else if (resultVal <= cfg.targetBad) { stateObj = cfg.states.bad; normalizedScore = 0; }
+                else { 
+                    stateObj = cfg.states.mid; 
+                    normalizedScore = ((resultVal - cfg.targetBad) / (cfg.targetGood - cfg.targetBad)) * 100;
+                }
+            } else {
+                if (resultVal <= cfg.targetGood) { stateObj = cfg.states.good; normalizedScore = 100; }
+                else if (resultVal >= cfg.targetBad) { stateObj = cfg.states.bad; normalizedScore = 0; }
+                else { 
+                    stateObj = cfg.states.mid; 
+                    normalizedScore = ((cfg.targetBad - resultVal) / (cfg.targetBad - cfg.targetGood)) * 100;
+                }
+            }
+
+            return { resultVal, stateObj, normalizedScore: Math.max(0, Math.min(100, normalizedScore)) };
+        }
+
+        // --- RENDERIZAÇÃO DA SIDEBAR ---
+
+        function renderSidebar() {
+            const container = document.getElementById('sidebar-menu');
+            const categorias = ['Eficiência', 'Eficácia', 'Efetividade'];
+            container.innerHTML = '';
+
+            // Botão Relatório Executivo
+            const isReportActive = showingReport;
+            const reportBtnClass = isReportActive 
+                ? 'bg-slate-800 text-white shadow-md border-transparent scale-[1.02]' 
+                : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300 shadow-sm border-2 border-dashed';
+
+            container.innerHTML += `
+                <button onclick="selectMenu('report')" class="w-full flex items-center justify-center gap-2 p-4 rounded-xl transition-all font-bold mb-4 ${reportBtnClass}">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5 ${isReportActive ? 'text-[#00c5ff]' : 'text-blue-600'}"></i>
+                    📊 Relatório Consolidado
+                </button>
+            `;
+
+            categorias.forEach(cat => {
+                const indicators = indicatorsData.filter(ind => ind.category === cat);
+                if (indicators.length === 0) return;
+
+                let categoryHTML = `
+                    <div class="space-y-2">
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider pl-2 border-l-4 border-slate-300">
+                            ${cat}
+                        </h3>
+                        <div class="flex flex-col gap-1.5">
+                `;
+
+                indicators.forEach(indicator => {
+                    const isActive = !showingReport && activeTabId === indicator.id;
+                    const btnClasses = isActive 
+                        ? `${indicator.color} text-white shadow-md border-transparent scale-[1.02]` 
+                        : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300';
+                    const iconClasses = isActive ? 'text-white' : indicator.textColor;
+                    const textClasses = isActive ? '' : 'text-slate-700';
+                    const chevron = isActive ? `<i data-lucide="chevron-right" class="w-4 h-4"></i>` : '';
+
+                    categoryHTML += `
+                        <button onclick="selectMenu('${indicator.id}')" class="flex items-center gap-3 p-3 rounded-xl transition-all border text-left text-sm font-medium ${btnClasses}">
+                            <i data-lucide="${indicator.icon}" class="w-5 h-5 ${iconClasses}"></i>
+                            <span class="flex-1 leading-tight ${textClasses}">${indicator.title}</span>
+                            ${chevron}
+                        </button>
+                    `;
+                });
+
+                categoryHTML += `</div></div>`;
+                container.innerHTML += categoryHTML;
+            });
+
+            lucide.createIcons();
+        }
+
+        function selectMenu(id) {
+            if (id === 'report') {
+                showingReport = true;
+                document.getElementById('view-calculator').classList.add('hidden');
+                document.getElementById('view-report').classList.remove('hidden');
+                renderReport();
+            } else {
+                showingReport = false;
+                activeTabId = id;
+                document.getElementById('view-report').classList.add('hidden');
+                document.getElementById('view-calculator').classList.remove('hidden');
+                renderCalculatorPanel();
+            }
+            renderSidebar();
+        }
+
+        // --- CALCULATOR VIEW LOGIC ---
+
+        function renderCalculatorPanel() {
+            const activeTab = indicatorsData.find(ind => ind.id === activeTabId);
+            
+            // Header
+            document.getElementById('panel-header').className = `${activeTab.lightColor} p-6 sm:p-8 border-b border-slate-100 flex flex-col sm:flex-row items-start gap-5 transition-colors duration-500`;
+            const iconContainer = document.getElementById('panel-icon-container');
+            iconContainer.className = `p-4 rounded-2xl ${activeTab.color} text-white shadow-lg shrink-0`;
+            iconContainer.innerHTML = `<i data-lucide="${activeTab.icon}" class="w-9 h-9"></i>`;
+            document.getElementById('panel-category').textContent = `Gestão de ${activeTab.category}`;
+            document.getElementById('panel-category').className = `text-xs font-bold uppercase tracking-wider mb-1 block ${activeTab.textColor}`;
+            document.getElementById('panel-title').textContent = activeTab.title;
+            document.getElementById('panel-desc').textContent = activeTab.description;
+            
+            // Textos base
+            document.getElementById('panel-metrics').textContent = activeTab.dailyMetrics;
+            document.getElementById('panel-formula').textContent = activeTab.calcConfig.formulaText;
+            
+            // Metas
+            const cfg = activeTab.calcConfig;
+            document.getElementById('meta-ruim').textContent = `Meta Ruim: ${cfg.higherIsBetter ? '< ' + cfg.targetBad : '> ' + cfg.targetBad}`;
+            document.getElementById('meta-ideal').textContent = `Meta Ideal: ${cfg.higherIsBetter ? '> ' + cfg.targetGood : '< ' + cfg.targetGood}`;
+
+            renderInputs(activeTab);
+            updateCalculatorResults(activeTab);
+            lucide.createIcons();
+        }
+
+        function renderInputs(activeTab) {
+            const container = document.getElementById('inputs-container');
+            container.innerHTML = '';
+
+            activeTab.calcConfig.inputs.forEach(input => {
+                const currentVal = globalData[activeTab.id][input.id];
+                container.innerHTML += `
+                    <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">${input.label}</label>
+                        <input 
+                            type="number" 
+                            step="${input.step}"
+                            value="${currentVal}" 
+                            oninput="handleInputChange('${activeTab.id}', '${input.id}', this.value)"
+                            class="w-full text-lg sm:text-xl font-medium text-slate-900 bg-slate-50 border border-slate-300 rounded-lg p-2 outline-none"
+                        />
+                    </div>
+                `;
+            });
+        }
+
+        function handleInputChange(indicatorId, inputId, value) {
+            globalData[indicatorId][inputId] = Number(value) >= 0 ? Number(value) : 0;
+            const activeTab = indicatorsData.find(ind => ind.id === indicatorId);
+            updateCalculatorResults(activeTab);
+        }
+
+        function formatResultValue(v, type) {
+            if (isNaN(v) || !isFinite(v)) return '---';
+            if (type === 'currency') return `R$ ${v.toFixed(2)}`;
+            if (type === 'percentage') return `${v.toFixed(1)}%`;
+            return v.toFixed(2);
+        }
+
+        function updateCalculatorResults(activeTab) {
+            const statusData = getIndicatorStatus(activeTab);
+            const cfg = activeTab.calcConfig;
+
+            // Update DOM
+            const resultEl = document.getElementById('result-value');
+            resultEl.textContent = formatResultValue(statusData.resultVal, cfg.type);
+            
+            let numColorClass = 'text-amber-500';
+            if (statusData.stateObj === cfg.states.bad) numColorClass = 'text-red-600';
+            if (statusData.stateObj === cfg.states.good) numColorClass = 'text-emerald-600';
+            resultEl.className = `text-5xl font-extrabold tracking-tight mb-3 ${numColorClass}`;
+
+            const statusEl = document.getElementById('result-status');
+            statusEl.textContent = statusData.stateObj.status;
+            
+            let statusClasses = 'px-4 py-1.5 rounded-full text-sm font-bold border shadow-sm bg-amber-50 text-amber-700 border-amber-200';
+            if (statusData.stateObj === cfg.states.bad) statusClasses = 'px-4 py-1.5 rounded-full text-sm font-bold border shadow-sm bg-red-50 text-red-700 border-red-200';
+            if (statusData.stateObj === cfg.states.good) statusClasses = 'px-4 py-1.5 rounded-full text-sm font-bold border shadow-sm bg-emerald-50 text-emerald-700 border-emerald-200';
+            statusEl.className = statusClasses;
+
+            document.getElementById('result-action-text').textContent = statusData.stateObj.action;
+            document.getElementById('result-action-box').className = `p-5 rounded-xl border-2 shadow-sm transition-colors duration-300 ${statusData.stateObj.bg}`;
+        }
+
+        // --- REPORT VIEW LOGIC (RADAR CHART & ANALYSIS) ---
+
+        function renderReport() {
+            // Arrays for the chart
+            const labels = [];
+            const dataScores = [];
+            
+            // Arrays for text analysis
+            const strengths = [];
+            const gaps = [];
+            const opportunities = [];
+
+            // Process each indicator based on current globalData
+            indicatorsData.forEach(ind => {
+                const status = getIndicatorStatus(ind);
+                labels.push(ind.shortTitle);
+                dataScores.push(status.normalizedScore);
+
+                const itemData = {
+                    title: ind.title,
+                    formattedVal: formatResultValue(status.resultVal, ind.calcConfig.type),
+                    action: status.stateObj.action,
+                    category: ind.category,
+                    icon: ind.icon,
+                    score: status.normalizedScore
+                };
+
+                // Categorize for the textual report
+                if (status.normalizedScore >= 90) strengths.push(itemData);
+                else if (status.normalizedScore <= 30) gaps.push(itemData);
+                else opportunities.push(itemData);
+            });
+
+            buildRadarChart(labels, dataScores);
+            buildAnalysisLists(strengths, gaps, opportunities);
+            lucide.createIcons();
+        }
+
+        function buildRadarChart(labels, data) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            if (radarChartInstance) {
+                radarChartInstance.destroy();
+            }
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Desempenho Relativo (%)',
+                        data: data,
+                        backgroundColor: 'rgba(0, 79, 159, 0.2)', // SENAI Blue Transparent
+                        borderColor: 'rgba(0, 79, 159, 1)',
+                        pointBackgroundColor: 'rgba(0, 197, 255, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(0, 197, 255, 1)',
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                            pointLabels: {
+                                font: { size: 10, family: 'sans-serif', weight: 'bold' },
+                                color: '#475569'
+                            },
+                            ticks: {
+                                beginAtZero: true,
+                                max: 100,
+                                stepSize: 20,
+                                display: false // Hide numbers on the spider web
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Nível de Atingimento: ${context.parsed.r.toFixed(0)}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function buildAnalysisLists(strengths, gaps, opportunities) {
+            const container = document.getElementById('report-analysis-container');
+            container.innerHTML = '';
+
+            // Section: GAPS CRÍTICOS (Most important)
+            if (gaps.length > 0) {
+                let html = `
+                    <div class="border-l-4 border-red-500 bg-white p-5 rounded-r-2xl shadow-sm border-y border-r border-slate-200">
+                        <h4 class="text-lg font-bold text-red-600 mb-4 flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="w-5 h-5"></i> Gaps Operacionais (Risco Crítico)
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                `;
+                gaps.forEach(item => {
+                    html += `
+                        <div class="p-4 bg-red-50 rounded-xl border border-red-100">
+                            <div class="text-xs text-red-400 font-bold uppercase mb-1">${item.category}</div>
+                            <h5 class="font-bold text-slate-800 mb-1">${item.title}</h5>
+                            <div class="text-2xl font-extrabold text-red-600 mb-2">${item.formattedVal}</div>
+                            <p class="text-sm text-red-800 font-medium leading-relaxed bg-white p-3 rounded-lg border border-red-100 shadow-sm">
+                                <b>Ação Urgente:</b> ${item.action}
+                            </p>
+                        </div>
+                    `;
+                });
+                html += `</div></div>`;
+                container.innerHTML += html;
+            }
+
+            // Section: OPORTUNIDADES DE MELHORIA
+            if (opportunities.length > 0) {
+                let html = `
+                    <div class="border-l-4 border-amber-400 bg-white p-5 rounded-r-2xl shadow-sm border-y border-r border-slate-200">
+                        <h4 class="text-lg font-bold text-amber-600 mb-4 flex items-center gap-2">
+                            <i data-lucide="trending-up" class="w-5 h-5"></i> Oportunidades de Otimização (Atenção)
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                `;
+                opportunities.forEach(item => {
+                    html += `
+                        <div class="p-4 bg-amber-50 rounded-xl border border-amber-100">
+                            <h5 class="font-bold text-slate-800 mb-1">${item.title}</h5>
+                            <div class="text-xl font-bold text-amber-600 mb-2">${item.formattedVal}</div>
+                            <p class="text-sm text-slate-700 font-medium"><b>Recomendação:</b> ${item.action}</p>
+                        </div>
+                    `;
+                });
+                html += `</div></div>`;
+                container.innerHTML += html;
+            }
+
+            // Section: PONTOS FORTES
+            if (strengths.length > 0) {
+                let html = `
+                    <div class="border-l-4 border-emerald-500 bg-white p-5 rounded-r-2xl shadow-sm border-y border-r border-slate-200">
+                        <h4 class="text-lg font-bold text-emerald-600 mb-4 flex items-center gap-2">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i> Áreas de Excelência (Pontos Fortes)
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                `;
+                strengths.forEach(item => {
+                    html += `
+                        <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                            <h5 class="font-bold text-slate-800 text-sm mb-1">${item.title}</h5>
+                            <div class="text-lg font-bold text-emerald-600">${item.formattedVal}</div>
+                        </div>
+                    `;
+                });
+                html += `</div></div>`;
+                container.innerHTML += html;
+            }
+
+            // Se não houver dados preenchidos corretamente / todos perfeitamente equilibrados
+            if (strengths.length === 0 && gaps.length === 0 && opportunities.length === 0) {
+                container.innerHTML = `<p class="text-slate-500 italic p-4">Insira os dados na calculadora para gerar análises.</p>`;
+            }
+        }
+
+        // --- INICIALIZAR APP ---
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
